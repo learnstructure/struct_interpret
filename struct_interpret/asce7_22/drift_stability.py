@@ -235,6 +235,20 @@ def evaluate_drift_stability(
                                 structure_type=structure_type, risk_category=risk_category, rows=rows), checks
 
 
+def checks_from_drift_report(project: Any, report: DriftStabilityReport) -> List[CodeCheckResult]:
+    """Build ASCE 7-22 §§12.12.1 and 12.8.7 CodeCheckResult items directly from a checked DriftStabilityReport."""
+    if report.status != "checked" or not report.rows:
+        return []
+    criteria = project.seismic_criteria
+    if criteria is None:
+        return []
+    checks: List[CodeCheckResult] = []
+    for row in report.rows:
+        sys_d = criteria_system(criteria, row.direction)
+        checks.extend(_checks(row, sys_d, criteria.importance_factor))
+    return checks
+
+
 def _checks(row: StoryDriftStabilityRow, sys_d: Any, importance_factor: float) -> List[CodeCheckResult]:
     checks = []
     design_drift, allowable = row.design_drift, row.allowable_drift

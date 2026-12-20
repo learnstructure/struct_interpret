@@ -73,3 +73,22 @@ def test_c19_required_row_and_skips():
     for reason in ("gross_sections", "elastic_spectrum", "no_elf_basis"):
         report = unchecked_report("elf" if reason == "no_elf_basis" else "rsa", reason)
         assert report.status == "not_checked" and report.unchecked_reason and report.unchecked_code == reason
+
+
+def test_checks_from_drift_report_matches_evaluate_and_skips_unchecked():
+    from struct_interpret.asce7_22.drift_stability import (
+        checks_from_drift_report,
+        evaluate_drift_stability,
+        unchecked_report,
+    )
+
+    project = _project(5.5, 0.4, "II", 1.0)
+    report, expected = evaluate_drift_stability(
+        project, {(0, "x"): (0.012, 0.01)}, {(0, "x"): 100.0}, {0: 2000.0},
+        procedure="rsa", structure_type="all_other",
+    )
+    rebuilt = checks_from_drift_report(project, report)
+    assert rebuilt == expected
+    assert checks_from_drift_report(project, unchecked_report("rsa", "elastic_spectrum")) == []
+    project.seismic_criteria = None
+    assert checks_from_drift_report(project, report) == []

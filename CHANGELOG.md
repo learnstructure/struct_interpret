@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- **C29 (B8), 20 December 2026.** Added `checks_from_drift_report(project, report)` in
+  `struct_interpret.asce7_22.drift_stability` to rebuild ASCE 7-22 §§12.12.1 and 12.8.7 `CodeCheckResult`
+  items directly from a checked `DriftStabilityReport` without parsing messages.
+  Test: `tests/test_asce7_22_drift_stability.py`.
 - **C19, 18 December 2026.** Added the shared story extraction functions and ASCE 7-22 ELF and RSA
   drift and P-delta evaluation. The caller supplies the Table 12.12-1 row. Hand calculations cover
   drift, stability, amplification and allowable limits.

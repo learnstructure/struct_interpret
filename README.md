@@ -31,5 +31,7 @@ Above θ_max the stability check fails and §12.8.7 requires redesign. A reporte
 establish stability.
 
 Rows use one-based story numbers and lowercase directions. The corresponding checks are ordered by row,
-drift first and stability second. Use `unchecked_report` for an ineligible analysis such as gross stiffness
-(§12.7.3 item 1) or an elastic spectrum. An unchecked report contains a reason and no rows.
+drift first and stability second. `checks_from_drift_report(project, report)` rebuilds those structured
+checks from a checked `DriftStabilityReport` (returning `[]` when unchecked or missing criteria). Use
+`unchecked_report` for an ineligible analysis such as gross stiffness (§12.7.3 item 1) or an elastic
+spectrum. An unchecked report contains a reason and no rows.
