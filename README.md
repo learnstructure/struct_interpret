@@ -19,7 +19,7 @@ report, checks = evaluate_drift_stability(
 ```
 
 Inputs use zero-based frame indices. Each pair contains the governing column-line drift and the mean elastic
-drift. `story_drifts`, `story_shear`, `story_axial_load` and `gravity_story_load` extract the static inputs.
+drift. `story_drifts`, `story_shear`, `story_axial_load` and `gravity_story_load` extract the static inputs. Missing dead or live case results raise `ValueError` in `gravity_story_load`.
 RSA supplies modal combinations at design level (§12.9.1.2). Use the same displacement scaling for the
 mean drift and shear in Eq. 12.8-18. The RSA force summary can have a different scale.
 

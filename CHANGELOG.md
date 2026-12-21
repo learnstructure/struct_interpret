@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### C33, 21 December 2026
+
+- Covered missing dead and missing live results in `gravity_story_load`.
+
 ### Changed
 - **C32 correction (B1b), 20 December 2026.** `gravity_story_load` now raises `ValueError` when any dead or live
   load case result required for ASCE 7-22 §12.8.7 `Px` is missing from `case_results`, rather than dropping it.
