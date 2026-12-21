@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added — C35, 21 December 2026 (D26 stage 1)
+
+- Tagged `CodeCheckResult.limit_state` in `asce7_22/drift_stability.py` (`"story_drift"` for ASCE 7-22 §12.12.1,
+  `"stability"` for ASCE 7-22 §12.8.7). No numerical changes.
+
 ### C33, 21 December 2026
 
 - Covered missing dead and missing live results in `gravity_story_load`.

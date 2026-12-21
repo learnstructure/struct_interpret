@@ -268,6 +268,7 @@ def _checks(row: StoryDriftStabilityRow, sys_d: Any, importance_factor: float) -
     checks.append(
         CodeCheckResult(
             clause="ASCE 7-22 §12.12.1",
+            limit_state="story_drift",
             description=f"Story {row.story} ({row.direction}): design story drift Cd*delta_xe/Ie <= Delta_a",
             demand=design_drift, capacity=allowable, dcr=design_drift / allowable,
             passed=bool(design_drift <= allowable),
@@ -281,6 +282,7 @@ def _checks(row: StoryDriftStabilityRow, sys_d: Any, importance_factor: float) -
     checks.append(
         CodeCheckResult(
             clause="ASCE 7-22 §12.8.7",
+            limit_state="stability",
             description=f"Story {row.story} ({row.direction}): stability coefficient theta <= theta_max",
             demand=theta, capacity=theta_max, dcr=theta / theta_max, passed=bool(theta <= theta_max),
         )
