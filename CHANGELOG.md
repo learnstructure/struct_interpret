@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+- **C32 correction (B1b), 20 December 2026.** `gravity_story_load` now raises `ValueError` when any dead or live
+  load case result required for ASCE 7-22 §12.8.7 `Px` is missing from `case_results`, rather than dropping it.
+
 ### Added
 - **C29 (B8), 20 December 2026.** Added `checks_from_drift_report(project, report)` in
   `struct_interpret.asce7_22.drift_stability` to rebuild ASCE 7-22 §§12.12.1 and 12.8.7 `CodeCheckResult`

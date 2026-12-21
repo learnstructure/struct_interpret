@@ -137,6 +137,12 @@ def gravity_story_load(
     Px per story: column compression under 1.0D + 0.4L. ASCE 7-22 §12.8.6.1 expected gravity is at
     least 1.0D + 0.5L with L = 0.4 L0 (0.8 L0 above 100 psf); 0.5 x 0.8 = 0.4 covers both.
     """
+    missing = [cid for cid in (*dead_ids, *live_ids) if cid not in case_results]
+    if missing:
+        raise ValueError(
+            "ASCE 7-22 §12.8.7 stability check (Px) requires solved static results for all dead and live "
+            f"load cases; missing: {missing}."
+        )
     factors = {cid: 1.0 for cid in dead_ids}
     factors.update({cid: 0.4 for cid in live_ids})
     return {
