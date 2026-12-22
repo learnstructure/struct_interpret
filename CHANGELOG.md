@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed — D27 S1, 21 December 2026 (schema 3.0.0)
+
+- No code change. The README reads analysis results from `project.analysis_results[case_id]` and model data from
+  `project.model`.
+
 ### Added — C35, 21 December 2026 (D26 stage 1)
 
 - Tagged `CodeCheckResult.limit_state` in `asce7_22/drift_stability.py` (`"story_drift"` for ASCE 7-22 §12.12.1,

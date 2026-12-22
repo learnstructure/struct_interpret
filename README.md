@@ -1,5 +1,9 @@
 # struct_interpret
 
+**Project schema 3.0.0**
+
+Read analysis results from `project.analysis_results[case_id]` and model data from `project.model`. Earlier project files are refused without conversion.
+
 This package evaluates structural analysis results. It depends on `struct_core` and `struct_load`.
 From the ecosystem root, run `python -m pip install --no-deps --no-build-isolation -e struct_interpret/`.
 Run `python -m pytest -q` inside this folder.
