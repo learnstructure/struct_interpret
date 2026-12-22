@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed — D27 S3b, 22 December 2026 (generator outputs, design preferences, axis casing; schema stays 3.0.0)
+
+- The `no_case_parameters` text says that the program states no C_d and I_e for the imported ELF pattern;
+  `evaluate_drift_stability` documents the program values of an imported pattern as case parameters (any object with
+  `cd` and `importance_factor`).
+
 ### Changed — D27 S3a, 21 December 2026 (seismic parameters and spectrum functions; schema stays 3.0.0)
 
 - `evaluate_drift_stability(..., case_parameters)` and `checks_from_drift_report(project, report,

@@ -157,8 +157,8 @@ def unchecked_report(procedure: Literal["elf", "rsa"], reason: str) -> DriftStab
         **RSA_DRIFT_CHECK_TEXT,
         "no_criteria": "ASCE 7-22 §12.8.6 requires seismic criteria for design drift.",
         "no_elf_basis": "No ELF lateral cases are recorded for ASCE 7-22 §12.8.6.",
-        "no_case_parameters": "Story drifts were not checked: the ELF pattern was imported from SAP2000 or ETABS "
-                              "and holds no C_d and I_e of its own (ASCE 7-22 §12.8.6, §12.8.7).",
+        "no_case_parameters": "Story drifts were not checked: the ELF pattern was imported from SAP2000 or ETABS, "
+                              "and the program states no C_d and I_e for it (ASCE 7-22 §12.8.6, §12.8.7).",
     }
     return DriftStabilityReport(code="ASCE 7-22", procedure=procedure, status="not_checked",
                                 unchecked_code=reason, unchecked_reason=reasons[reason], rows=[])
@@ -177,7 +177,8 @@ def evaluate_drift_stability(
     """Evaluate zero-based story inputs (maximum and mean elastic drift, Vx, Px) in model units.
 
     ``case_parameters`` maps each direction to the ``SeismicDesignParameters`` of the case that produced its
-    displacements (an ELF pattern's ``ElfInputs.parameters``, a response spectrum case's ``design`` block): the
+    displacements (an ELF pattern's ``ElfInputs.parameters``, an imported ELF pattern's ``ElfRecord.program_values``,
+    a response spectrum case's ``design`` block; each has ``cd`` and ``importance_factor``): the
     design drift C_d δ/I_e (§12.8.6) and θ_max = 0.5/(β C_d) (§12.8.7) use its C_d and I_e (D27 decision 2). The
     allowable drift (Table 12.12-1, §12.12.1.1) uses the Risk Category, the system, ρ, and the SDC of
     ``Project.seismic_criteria``, which govern the design."""
