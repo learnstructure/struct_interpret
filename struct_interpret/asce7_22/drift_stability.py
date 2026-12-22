@@ -41,9 +41,9 @@ def story_drifts(model: Any, res: AnalysisResult, story: FrameStory, direction: 
     return drifts
 
 
-def story_shear(model: Any, load_case: Any, story: FrameStory, direction: str) -> float:
+def story_shear(model: Any, load_pattern: Any, story: FrameStory, direction: str) -> float:
     """
-    Lateral shear in a story from the loads of ``load_case`` applied above the story mid-height.
+    Lateral shear in a story from the loads of ``load_pattern`` applied above the story mid-height.
 
     Point loads at or above mid-height count fully; global distributed loads count by the part
     of the member length above mid-height. Local-axis distributed loads are not supported.
@@ -52,17 +52,17 @@ def story_shear(model: Any, load_case: Any, story: FrameStory, direction: str) -
     elements = {e.id: e for e in model.elements}
     cut = 0.5 * (story.bottom + story.top)
     total = 0.0
-    for pl in load_case.point_loads:
+    for pl in load_pattern.point_loads:
         if node_elevation(model, nodes[pl.node_id]) >= cut - 1e-9:
             total += getattr(pl, f"f{direction}")
-    for dl in load_case.element_loads:
+    for dl in load_pattern.element_loads:
         w_start = getattr(dl, f"w{direction}")
         w_end = getattr(dl, f"w{direction}_end")
         if w_start == 0.0 and w_end == 0.0:
             continue
         if dl.is_local:
             raise ValueError(
-                f"Story shear of case {load_case.id!r} needs global lateral loads; element "
+                f"Story shear of case {load_pattern.id!r} needs global lateral loads; element "
                 f"{dl.element_id!r} carries a local-axis distributed load."
             )
         el = elements[dl.element_id]
@@ -91,13 +91,13 @@ def story_shear(model: Any, load_case: Any, story: FrameStory, direction: str) -
                 w_trap = 0.5 * (w_cut + w_hi)
                 total += w_trap * load_len * (1.0 - t_a)
 
-    for epl in load_case.element_point_loads:
+    for epl in load_pattern.element_point_loads:
         f = getattr(epl, f"f{direction}")
         if f == 0.0:
             continue
         if epl.is_local:
             raise ValueError(
-                f"Story shear of case {load_case.id!r} needs global lateral loads; element point load on "
+                f"Story shear of case {load_pattern.id!r} needs global lateral loads; element point load on "
                 f"{epl.element_id!r} is local-axis."
             )
         el = elements[epl.element_id]
@@ -141,7 +141,7 @@ def gravity_story_load(
     if missing:
         raise ValueError(
             "ASCE 7-22 §12.8.7 stability check (Px) requires solved static results for all dead and live "
-            f"load cases; missing: {missing}."
+            f"load patterns; missing: {missing}."
         )
     factors = {cid: 1.0 for cid in dead_ids}
     factors.update({cid: 0.4 for cid in live_ids})
