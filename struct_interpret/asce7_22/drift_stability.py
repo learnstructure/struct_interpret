@@ -157,6 +157,8 @@ def unchecked_report(procedure: Literal["elf", "rsa"], reason: str) -> DriftStab
         **RSA_DRIFT_CHECK_TEXT,
         "no_criteria": "ASCE 7-22 §12.8.6 requires seismic criteria for design drift.",
         "no_elf_basis": "No ELF lateral cases are recorded for ASCE 7-22 §12.8.6.",
+        "no_case_parameters": "Story drifts were not checked: the ELF pattern was imported from SAP2000 or ETABS "
+                              "and holds no C_d and I_e of its own (ASCE 7-22 §12.8.6, §12.8.7).",
     }
     return DriftStabilityReport(code="ASCE 7-22", procedure=procedure, status="not_checked",
                                 unchecked_code=reason, unchecked_reason=reasons[reason], rows=[])
@@ -170,8 +172,15 @@ def evaluate_drift_stability(
     *,
     procedure: Literal["elf", "rsa"],
     structure_type: str,
+    case_parameters: Dict[str, Any],
 ) -> Tuple[DriftStabilityReport, List[CodeCheckResult]]:
-    """Evaluate zero-based story inputs (maximum and mean elastic drift, Vx, Px) in model units."""
+    """Evaluate zero-based story inputs (maximum and mean elastic drift, Vx, Px) in model units.
+
+    ``case_parameters`` maps each direction to the ``SeismicDesignParameters`` of the case that produced its
+    displacements (an ELF pattern's ``ElfInputs.parameters``, a response spectrum case's ``design`` block): the
+    design drift C_d δ/I_e (§12.8.6) and θ_max = 0.5/(β C_d) (§12.8.7) use its C_d and I_e (D27 decision 2). The
+    allowable drift (Table 12.12-1, §12.12.1.1) uses the Risk Category, the system, ρ, and the SDC of
+    ``Project.seismic_criteria``, which govern the design."""
     if structure_type not in DRIFT_LIMIT_STRUCTURE_TYPES:
         raise ValueError(f"Unknown ASCE 7-22 Table 12.12-1 structure_type {structure_type!r}.")
     criteria = project.seismic_criteria
@@ -196,9 +205,13 @@ def evaluate_drift_stability(
     rows = []
     checks = []
     names = {level.elevation: level.name for level in project.model.stories}
+    missing = sorted({d for _, d in drifts} - set(case_parameters))
+    if missing:
+        raise ValueError(f"The drift check needs the C_d and I_e of the case of direction(s) {missing}.")
     for (s_idx, direction), (delta_max, delta_mean) in sorted(drifts.items()):
         story = stories[s_idx]
         sys_d = criteria_system(criteria, direction)
+        case_d = case_parameters[direction]
         if (
             sdc is None
             and sys_d.system_type is not None
@@ -210,12 +223,12 @@ def evaluate_drift_stability(
                 "Seismic Design Category is unknown (site.s1 is unset); ASCE 7-22 §12.12.1.1 (Delta_a / rho in "
                 "SDC D-F) cannot be evaluated without S_1."
             )
-        theta_max = max_stability_coefficient(sys_d.cd)
+        theta_max = max_stability_coefficient(case_d.cd)
         vx = shears[(s_idx, direction)]
         theta = stability_coefficient(px[s_idx], delta_mean, vx, story.height)
         # Preserve the original demand for failed stories. Above theta_max, §12.8.7 requires redesign.
         amplification = 1.0 / (1.0 - theta) if 0.10 < theta < 1.0 else 1.0
-        design_drift = calculate_design_story_drift(delta_max, 0.0, sys_d.cd, criteria.importance_factor) * amplification
+        design_drift = calculate_design_story_drift(delta_max, 0.0, case_d.cd, case_d.importance_factor) * amplification
         allowable = allowable_story_drift(
             story.height,
             risk_category=risk_category,
@@ -236,13 +249,16 @@ def evaluate_drift_stability(
             p_delta_amplification=amplification, rho_applied=rho_applied,
         )
         rows.append(row)
-        checks.extend(_checks(row, sys_d, criteria.importance_factor))
+        checks.extend(_checks(row, sys_d, case_d))
     return DriftStabilityReport(code="ASCE 7-22", procedure=procedure, status="checked",
                                 structure_type=structure_type, risk_category=risk_category, rows=rows), checks
 
 
-def checks_from_drift_report(project: Any, report: DriftStabilityReport) -> List[CodeCheckResult]:
-    """Build ASCE 7-22 §§12.12.1 and 12.8.7 CodeCheckResult items directly from a checked DriftStabilityReport."""
+def checks_from_drift_report(
+    project: Any, report: DriftStabilityReport, case_parameters: Dict[str, Any]
+) -> List[CodeCheckResult]:
+    """Build ASCE 7-22 §§12.12.1 and 12.8.7 CodeCheckResult items directly from a checked DriftStabilityReport;
+    ``case_parameters`` as in :func:`evaluate_drift_stability`."""
     if report.status != "checked" or not report.rows:
         return []
     criteria = project.seismic_criteria
@@ -251,11 +267,11 @@ def checks_from_drift_report(project: Any, report: DriftStabilityReport) -> List
     checks: List[CodeCheckResult] = []
     for row in report.rows:
         sys_d = criteria_system(criteria, row.direction)
-        checks.extend(_checks(row, sys_d, criteria.importance_factor))
+        checks.extend(_checks(row, sys_d, case_parameters[row.direction]))
     return checks
 
 
-def _checks(row: StoryDriftStabilityRow, sys_d: Any, importance_factor: float) -> List[CodeCheckResult]:
+def _checks(row: StoryDriftStabilityRow, sys_d: Any, case_d: Any) -> List[CodeCheckResult]:
     checks = []
     design_drift, allowable = row.design_drift, row.allowable_drift
     theta, theta_max = row.stability_coefficient, row.stability_coefficient_max
@@ -273,8 +289,8 @@ def _checks(row: StoryDriftStabilityRow, sys_d: Any, importance_factor: float) -
             demand=design_drift, capacity=allowable, dcr=design_drift / allowable,
             passed=bool(design_drift <= allowable),
             messages=[
-                f"drift ratio {row.drift_ratio:.4f} (Cd={sys_d.cd:g}, "
-                f"Ie={importance_factor:g}, rho={sys_d.redundancy_factor:g}{reduced_note})"
+                f"drift ratio {row.drift_ratio:.4f} (Cd={case_d.cd:g}, "
+                f"Ie={case_d.importance_factor:g}, rho={sys_d.redundancy_factor:g}{reduced_note})"
                 + (f", P-delta amplification 1/(1-theta) = {amplification:.3f}" if amplification > 1.0 else "")
             ],
         )

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed — D27 S3a, 21 December 2026 (seismic parameters and spectrum functions; schema stays 3.0.0)
+
+- `evaluate_drift_stability(..., case_parameters)` and `checks_from_drift_report(project, report,
+  case_parameters)` take the `SeismicDesignParameters` of the case of each direction: the design drift C_d δ/I_e
+  (ASCE 7-22 §12.8.6) and θ_max = 0.5/(β C_d) (§12.8.7) use its C_d and I_e. The allowable drift (Table 12.12-1,
+  §12.12.1.1) keeps the Risk Category, system, ρ, and SDC of `Project.seismic_criteria`.
+- Test: `test_drift_uses_the_c_d_and_i_e_of_the_case_not_the_criteria`; README example updated.
+
 ### Changed — D27 S2, 21 December 2026 (names and closed sets; schema stays 3.0.0)
 
 - `story_shear` takes `load_pattern` (a `LoadPattern`).
