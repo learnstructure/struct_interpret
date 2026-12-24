@@ -198,11 +198,7 @@ def evaluate_drift_stability(
         ie_to_rc = [(1.0, "II"), (1.25, "III"), (1.5, "IV")]
         risk_category = next(rc for val, rc in ie_to_rc if math.isclose(criteria.importance_factor, val, rel_tol=1e-9))
 
-    sdc = (
-        seismic_design_category(criteria)
-        if criteria.site is not None and criteria.site.s1 is not None
-        else None
-    )
+    sdc = seismic_design_category(criteria) if criteria.site is not None else None
     rows = []
     checks = []
     names = {level.elevation: level.name for level in project.model.stories}
@@ -221,8 +217,8 @@ def evaluate_drift_stability(
         ):
             raise ValueError(
                 f"Direction '{direction}' is a moment frame with rho = {sys_d.redundancy_factor:g}, but the "
-                "Seismic Design Category is unknown (site.s1 is unset); ASCE 7-22 §12.12.1.1 (Delta_a / rho in "
-                "SDC D-F) cannot be evaluated without S_1."
+                "Seismic Design Category is unknown (the criteria have no site values); ASCE 7-22 §12.12.1.1 "
+                "(Delta_a / rho in SDC D-F) cannot be evaluated without S_DS, S_D1, and S_1."
             )
         theta_max = max_stability_coefficient(case_d.cd)
         vx = shears[(s_idx, direction)]

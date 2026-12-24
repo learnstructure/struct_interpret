@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed — C40b Part 0 (D26), 23 December 2026 (S_1 required)
+
+- The drift check takes the Seismic Design Category wherever the criteria have site values. The message about a moment frame with
+  rho > 1.0 names the missing site values instead of S_1.
+
 ### Changed — D27 S3b, 22 December 2026 (generator outputs, design preferences, axis casing; schema stays 3.0.0)
 
 - The `no_case_parameters` text says that the program states no C_d and I_e for the imported ELF pattern;
